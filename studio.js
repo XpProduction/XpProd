@@ -5,6 +5,8 @@ const dialog=$('#player'), grid=$('#grid'), view=$('#view');
 const pad=n=>String(n).padStart(2,'0');
 const windows=$$('.window'), mobile=matchMedia('(max-width:1000px)');
 const chapters={works:'Работы',services:'Услуги',about:'О студии',contact:'Контакты'};
+const detail=$('.panel[data-service]');
+if(detail)chapters[detail.id]=detail.dataset.service;
 const categories={horizontal:'Съёмка',reels:'Reels',editing:'Монтаж'};
 const byId=new Map(films.map(f=>[f[0],f]));
 const pages=JSON.parse($('#pages').textContent);
@@ -186,10 +188,11 @@ function gallery(key){
 function folder(route){
  const key=route.split('-')[0];
  const label=chapters[key];
- if(!label)return;
+ if(!Object.hasOwn(chapters,key))return;
  if(key==='works')gallery(categories[route.slice(6)]?route.slice(6):'all');
  $$('.panel').forEach(p=>p.hidden=p.id!==key);
- $$('.toolbar nav a').forEach(a=>a.classList.toggle('current',a.dataset.route===key));
+ const parent=key===detail?.id?'services':key;
+ $$('.toolbar nav a').forEach(a=>a.classList.toggle('current',a.dataset.route===parent));
  if(explorer.dataset.route!==('#'+route))place(explorer,0,0);
  explorer.classList.toggle('compact',key==='about'||key==='contact');
  $('#caption').textContent=label+' — XPprod';
@@ -289,6 +292,8 @@ document.addEventListener('click',e=>{
  focusButton=btn;
  const id=btn.dataset.video;
  queue=btn.closest('#preview')?featured:btn.closest('#grid')?selection:films;
+ if(btn.closest('.samples') && $$('.samples [data-video]').length>1)
+  queue=$$('.samples [data-video]').map(a=>byId.get(a.dataset.video));
  ownsFilm=true;
  history.pushState({film:id},'','#video-'+id);
  showFilm(id);

@@ -3,3 +3,12 @@ https://xpproduction.github.io/XpProd/works.html
 https://xpproduction.github.io/XpProd/services.html
 https://xpproduction.github.io/XpProd/about.html
 https://xpproduction.github.io/XpProd/contact.html
+https://xpproduction.github.io/XpProd/reels.html
+https://xpproduction.github.io/XpProd/reklama.html
+https://xpproduction.github.io/XpProd/corporate.html
+https://xpproduction.github.io/XpProd/production.html
+https://xpproduction.github.io/XpProd/interview.html
+https://xpproduction.github.io/XpProd/realty.html
+https://xpproduction.github.io/XpProd/montazh.html
+https://xpproduction.github.io/XpProd/motion.html
+https://xpproduction.github.io/XpProd/ai.html
