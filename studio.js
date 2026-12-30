@@ -22,6 +22,7 @@ function showMenu(open){
  start.setAttribute('aria-expanded',String(open));
 }
 start.onclick=()=>showMenu(menu.hidden);
+$('#menu .secret').addEventListener('click',()=>showMenu(false));
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#start,#menu'))showMenu(false)});
 function front(win){
  if(win){

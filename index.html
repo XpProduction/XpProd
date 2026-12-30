@@ -20,12 +20,12 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="assets/media-228c4452dd.webp" as="image" fetchpriority="high">
 <link rel="preload" as="font" href="assets/onest-ru.woff2" crossorigin>
-<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="studio.css?v=2">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"ProfessionalService","name":"XPprod","url":"https://xpproduction.github.io/XpProd/","image":"https://xpproduction.github.io/XpProd/og-cover.png","telephone":"+79827281134","areaServed":{"@type":"City","name":"Екатеринбург"},"description":"Видеосъёмка для бизнеса, реклама, Reels и монтаж.","sameAs":["https://t.me/Zuan54"]}
 </script>
 <script defer src="films.js"></script>
-<script defer src="studio.js"></script>
+<script defer src="studio.js?v=2"></script>
 </head>
 <body>
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
@@ -57,6 +57,14 @@
 <symbol id="folder" viewBox="0 0 64 64">
  <use xlink:href="#folderback"/><path d="M7 22 50 9l2 29-43 5Z" fill="#fffdf3" stroke="#d8ac42"/><use xlink:href="#folderfront"/>
  <path d="M7 51 12 27l1-1 21-4 6-5 20-3" stroke="#fff9cd" fill="none" stroke-width="2"/>
+</symbol>
+<symbol id="secret" viewBox="0 0 64 64">
+ <use xlink:href="#folder" width="60" height="60"/>
+ <path d="M37 41v-7a8.5 8.5 0 1 1 17 0v7" stroke="#293e62" stroke-width="7" fill="none"/>
+ <path d="M37 41v-7a8.5 8.5 0 1 1 17 0v7" stroke="url(#face)" stroke-width="4" fill="none"/>
+ <rect x="31" y="37" width="29" height="23" rx="4" fill="url(#blue)" stroke="#184785" stroke-width="1.8"/>
+ <path d="M34 41q0-1.5 2-1.5h19" fill="none" stroke="#bceaff" stroke-width="1.7"/>
+ <path d="M43.5 49.5a3.6 3.6 0 1 1 4 0l1 5.5h-6Z" fill="#102b55" stroke="#8bdcff" stroke-width=".8"/>
 </symbol>
 <symbol id="film" viewBox="0 0 64 64">
  <use xlink:href="#folderback"/>
@@ -105,6 +113,7 @@
  <a href="#services"><svg><use href="#folder"/></svg>Услуги</a>
  <a href="#about"><svg><use href="#computer"/></svg>О студии</a>
  <a href="#contact"><svg><use href="#mail"/></svg>Контакты</a>
+ <a class="secret" href="https://t.me/XPproduction" target="_blank" rel="noopener noreferrer" title="Открыть канал XPprod в Telegram"><svg aria-hidden="true"><use href="#secret"/></svg><span>Секретная папка</span></a>
 </nav>
 <main id="home">
  <section id="brief" class="window" aria-label="Главная">
@@ -174,6 +183,7 @@
  <a href="#services"><svg><use href="#folder"/></svg>Услуги</a>
  <a href="#about"><svg><use href="#computer"/></svg>О студии</a>
  <a href="#contact"><svg><use href="#mail"/></svg>Контакты</a>
+ <a class="secret" href="https://t.me/XPproduction" target="_blank" rel="noopener noreferrer" title="Открыть канал XPprod в Telegram"><svg aria-hidden="true"><use href="#secret"/></svg>Секретная папка</a>
  <button id="reset">Вернуть окна на место <svg><use href="#arrow"/></svg></button>
 </nav>
 <footer>
