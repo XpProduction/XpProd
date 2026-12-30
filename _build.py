@@ -3,6 +3,7 @@ import json
 import re
 from html import escape
 from pathlib import Path
+from urllib.parse import quote
 
 root = Path(__file__).resolve().parent
 base = "https://xpproduction.github.io/XpProd/"
@@ -51,6 +52,7 @@ def catalog(keys, groups=None):
 
 def detail_panel(key):
     item = services[key]
+    request = quote(f'Здравствуйте, XP Prod! Меня интересует услуга «{item["label"]}». Что нужно для расчёта стоимости?')
     samples = ''.join(card(film_by_id[num]) for num in item['examples'])
     if samples:
         media = f'<div class="samples" aria-label="Примеры работ">{samples}</div>'
@@ -66,7 +68,7 @@ def detail_panel(key):
      <h2>{escape(item['heading'])}</h2>
      <p>{escape(item['intro'])}</p>
      <div class="buttons">
-      <a class="btn primary" href="https://t.me/Zuan54" target="_blank" rel="noopener"><svg><use href="#telegram"/></svg>Узнать стоимость</a>
+      <a class="btn primary" href="https://t.me/Zuan54?text={request}" target="_blank" rel="noopener noreferrer"><svg><use href="#telegram"/></svg>Узнать стоимость</a>
       <a class="btn" href="tel:+79827281134">+7 982 728-11-34</a>
      </div>
     </div>

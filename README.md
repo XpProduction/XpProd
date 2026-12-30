@@ -1,6 +1,18 @@
-# XPprod
+# [XP Prod — видеопродакшн в Екатеринбурге](https://xpproduction.github.io/XpProd/)
 
-[XPprod — видеопродакшн в Екатеринбурге](https://xpproduction.github.io/XpProd/)
+Снимаем рекламу, производство, интервью и короткие ролики. Монтируем видео из ваших материалов, делаем графику и анимацию.
+
+**[Посмотреть портфолио](https://xpproduction.github.io/XpProd/works.html) · [Выбрать услугу](https://xpproduction.github.io/XpProd/services.html) · [Обсудить проект](https://xpproduction.github.io/XpProd/contact.html)**
+
+| [Фильмы о производстве](https://xpproduction.github.io/XpProd/production.html) | [Корпоративное видео](https://xpproduction.github.io/XpProd/corporate.html) | [Монтаж](https://xpproduction.github.io/XpProd/montazh.html) |
+|---|---|---|
+| [![ТИЗОЛ](assets/thumbs/vimeo-1246644199.webp)](https://xpproduction.github.io/XpProd/works.html#video-1246644199) | [![Екатеринбургский монетный завод](assets/thumbs/vimeo-1246644232.webp)](https://xpproduction.github.io/XpProd/works.html#video-1246644232) | [![Вечер за столом](assets/thumbs/vimeo-1246652220.webp)](https://xpproduction.github.io/XpProd/works.html#video-1246652220) |
+
+Понравилась работа? Нажмите «Хочу похожее» в плеере. Откроется Telegram с черновиком сообщения и ссылкой на выбранный ролик.
+
+<details>
+<summary>Документация сайта</summary>
+
 
 Сайт студии работает на GitHub Pages из корня ветки `main`. Для локального просмотра откройте `index.html`. Готовые HTML-файлы находятся в репозитории. После изменения `index.html` или `films.js` запустите `python _build.py` и сохраните обновлённые страницы и `sitemap.xml` в том же коммите.
 
@@ -34,3 +46,5 @@
 В [каталоге услуг](https://xpproduction.github.io/XpProd/services.html) у каждого направления есть отдельная страница. Тексты, примеры из портфолио и ссылки на смежные услуги хранятся в `_services.json`. Для новой услуги задайте уникальный ключ латинскими буквами без дефисов. Поле `examples` содержит идентификаторы работ из `films.js`, а `related` содержит ключи других услуг. После правок запустите `python _build.py` и опубликуйте собранные HTML-файлы и обе карты сайта.
 
 [Карта сайта](https://xpproduction.github.io/XpProd/sitemap.xml) и её текстовая версия содержат только страницы студии. Файл с ключом IndexNow публикуется в каталоге сайта. При отправке URL указывайте полный путь к нему в `keyLocation`.
+
+</details>

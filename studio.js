@@ -240,6 +240,9 @@ function showFilm(id) {
  $('#film-title').textContent=title+' — XP Media Player';
  $('.cinema').classList.toggle('vertical',group==='reels');
  $('.external').href='https://vimeo.com/'+id+(secret?'/'+secret:'');
+ const order=new URL('https://t.me/Zuan54');
+ order.searchParams.set('text','Здравствуйте, XP Prod! Мне понравилась работа «'+title+'». Сколько будет стоить похожий ролик?\n'+base+'works.html#video-'+id);
+ $('.film-order').href=order.href;
  $('.notice').textContent='';
  const player=new URL('https://player.vimeo.com/video/'+id);
  if(secret)player.searchParams.set('h',secret);
