@@ -7,6 +7,7 @@ const windows=$$('.window'), mobile=matchMedia('(max-width:1000px)');
 const chapters={works:'Работы',services:'Услуги',about:'О студии',contact:'Контакты'};
 const detail=$('.panel[data-service]');
 if(detail)chapters[detail.id]=detail.dataset.service;
+const pagePoster=$('meta[property="og:image"]').content;
 const categories={horizontal:'Съёмка',reels:'Reels',editing:'Монтаж'};
 const byId=new Map(films.map(f=>[f[0],f]));
 const pages=JSON.parse($('#pages').textContent);
@@ -33,6 +34,7 @@ function setPage(key){
  $('meta[name="description"]').content=description;
  $('meta[property="og:title"]').content=title;
  $('meta[property="og:description"]').content=description;
+ $('meta[property="og:image"]').content=key===detail?.id?pagePoster:base+'og-cover.png';
  $('link[rel="canonical"]').href=$('meta[property="og:url"]').content=base+pathFor(key);
 }
 function changeAddress(route,replace=false){
@@ -168,6 +170,7 @@ $('#previous').onclick=()=>preview(-1);
 $('#next-film').onclick=()=>preview(1);
 
 function gallery(key){
+ $$('#work-options [data-group]').forEach(a=>a.hidden=key!=='all' && a.dataset.group!==key);
  if(picked===key && grid.children.length)return;
  picked=key;
  selection=key==='all'?films:films.filter(f=>f[2]===key);

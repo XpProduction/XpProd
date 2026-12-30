@@ -43,8 +43,9 @@ def card(film):
 def save(name, value):
     (root / name).write_text(value, encoding="utf-8")
 
-def catalog(keys):
-    links = ''.join(f'<a href="{key}.html"><svg aria-hidden="true"><use href="#folder"/></svg>'
+def catalog(keys, groups=None):
+    links = ''.join(f'<a href="{key}.html"'+(f' data-group="{groups[key]}"' if groups else '')+
+                    '><svg aria-hidden="true"><use href="#folder"/></svg>'
                     f'{escape(services[key]["label"])}</a>' for key in keys)
     return f'<nav class="catalog" aria-label="Услуги студии">{links}</nav>'
 
@@ -81,6 +82,11 @@ def detail_panel(key):
 
 source = re.sub(r'<!-- catalog:start -->.*?<!-- catalog:end -->',
                 '<!-- catalog:start -->'+catalog(services)+'<!-- catalog:end -->', source, flags=re.S)
+groups = {"corporate":"horizontal", "production":"horizontal", "reklama":"horizontal",
+          "reels":"reels", "interview":"reels", "realty":"reels",
+          "montazh":"editing", "motion":"editing", "ai":"editing"}
+source = re.sub(r'<!-- work-links:start -->.*?<!-- work-links:end -->',
+                '<!-- work-links:start -->'+catalog(groups, groups)+'<!-- work-links:end -->', source, flags=re.S)
 for key, item in services.items():
     assert key.isalpha() and key not in pages and f'id="{key}"' not in source
     labels[key] = item['label']
@@ -104,6 +110,10 @@ for key, label in labels.items():
     html = html.replace(f'rel="canonical" href="{base}"', f'rel="canonical" href="{url}"')
     if key in services:
         html = html.replace('<div id="view" tabindex="-1">', '<div id="view" tabindex="-1">'+detail_panel(key))
+        if services[key]["examples"]:
+            poster = f'assets/thumbs/vimeo-{services[key]["examples"][0]}.webp'
+            html = html.replace(f'property="og:image" content="{base}og-cover.png"',
+                                f'property="og:image" content="{base}{poster}"')
     # Give the active window the primary heading, also when scripts are disabled.
     html = html.replace('<h1>', '<h2>', 1).replace('</h1>', '</h2>', 1)
     start = html.index(f'id="{key}"')
