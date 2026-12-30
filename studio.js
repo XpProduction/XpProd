@@ -7,7 +7,28 @@ const windows=$$('.window'), mobile=matchMedia('(max-width:1000px)');
 const chapters={works:'Работы',services:'Услуги',about:'О студии',contact:'Контакты'};
 const categories={horizontal:'Съёмка',reels:'Reels',editing:'Монтаж'};
 const byId=new Map(films.map(f=>[f[0],f]));
-const pageTitle=document.title;
+const pages=JSON.parse($('#pages').textContent);
+const base='https://xpproduction.github.io/XpProd/';
+function pathFor(key){
+ return key==='home'?'':key+'.html';
+}
+function routeURL(route){
+ if(location.protocol==='file:')return '#'+route;
+ const key=route.split('-')[0];
+ return (pathFor(key)||'./')+(key===route?'':'#'+route);
+}
+function setPage(key){
+ const [title,description]=pages[key];
+ document.title=title;
+ $('meta[name="description"]').content=description;
+ $('meta[property="og:title"]').content=title;
+ $('meta[property="og:description"]').content=description;
+ $('link[rel="canonical"]').href=$('meta[property="og:url"]').content=base+pathFor(key);
+}
+function changeAddress(route,replace=false){
+ const url=new URL(routeURL(route),location.href);
+ if(url.href!==location.href)history[replace?'replaceState':'pushState'](null,'',url.href);
+}
 let level=8, active, picked='all', selection=films, focusButton, currentFilm, queue=films, noticeTimer, ownsFilm=false;
 const task=win=>$('[data-task="'+win.id+'"]');
 
@@ -42,15 +63,16 @@ function hideWindow(win,close=false){
   place(win,0,0);
  }
  if(win===explorer){
-  if(location.hash && location.hash!=='#home')history.replaceState(null,'','#home');
-  document.title=pageTitle;
+  changeAddress('home',true);
+  setPage('home');
  }
  if(active===win)front(windows.filter(w=>!w.hidden).sort((a,b)=>Number(b.style.zIndex)-Number(a.style.zIndex))[0]);
 }
 function restore(win){
  if(win===explorer){
-  history.replaceState(null,'',win.dataset.route||'#works');
-  document.title=$('#caption').textContent;
+  const route=win.dataset.route?.slice(1)||'works';
+  changeAddress(route,true);
+  setPage(route.split('-')[0]);
  }else if(!explorer.hidden)hideWindow(explorer);
  front(win);
  if(mobile.matches&&win!==explorer)win.scrollIntoView({block:'start'});
@@ -159,11 +181,11 @@ function folder(route){
  if(!label)return;
  if(key==='works')gallery(categories[route.slice(6)]?route.slice(6):'all');
  $$('.panel').forEach(p=>p.hidden=p.id!==key);
- $$('.toolbar nav a').forEach(a=>a.classList.toggle('current',a.hash==='#'+key));
+ $$('.toolbar nav a').forEach(a=>a.classList.toggle('current',a.dataset.route===key));
  if(explorer.dataset.route!==('#'+route))place(explorer,0,0);
  explorer.classList.toggle('compact',key==='about'||key==='contact');
  $('#caption').textContent=label+' — XPprod';
- document.title=$('#caption').textContent;
+ setPage(key);
  $('#folder-status').textContent=key==='works'?selection.length+' видео':'XPprod · Екатеринбург';
  task(explorer).querySelector('span').textContent=label;
  explorer.dataset.route='#'+route;
@@ -173,20 +195,17 @@ function folder(route){
 
 }
 function navigate(route){
- if(route==='home'){
-  if(location.hash!=='#home')history.pushState(null,'','#home');
-  resetDesktop();
- }
+ changeAddress(route);
+ if(route==='home')resetDesktop();
  else folder(route);
- if(location.hash!=='#'+route)history.pushState(null,'','#'+route);
  showMenu(false);
 }
 $$('.filters button').forEach(btn=>btn.onclick=()=>navigate(btn.dataset.filter==='all'?'works':'works-'+btn.dataset.filter));
 document.addEventListener('click',e=>{
- const anchor=e.target.closest('a[href^="#"]');
+ const anchor=e.target.closest('a[data-route]');
  if(!anchor||e.ctrlKey||e.metaKey||e.shiftKey)return;
  e.preventDefault();
- navigate(anchor.hash.slice(1));
+ navigate(anchor.dataset.route);
 });
 let pendingPlayer;
 function handleVimeo(event){
@@ -244,7 +263,7 @@ function moveFilm(step){
 function stopFilm(){
  clearTimeout(pendingPlayer);
  $('.screen').replaceChildren();
- document.title=explorer.hidden?pageTitle:$('#caption').textContent;
+ setPage(explorer.hidden?'home':explorer.dataset.route?.slice(1).split('-')[0]||'works');
  if(dialog.open)dialog.close();
  if(focusButton?.isConnected)focusButton.focus({preventScroll:true});
  focusButton=null;
@@ -252,12 +271,13 @@ function stopFilm(){
 function closeFilm(){
  stopFilm();
  if(ownsFilm)history.back();
- else {history.replaceState(null,'','#works');folder('works')}
+ else {changeAddress('works',true);folder('works')}
  ownsFilm=false;
 }
 document.addEventListener('click',e=>{
- const btn=e.target.closest('button[data-video]');
- if(!btn)return;
+ const btn=e.target.closest('[data-video]');
+ if(!btn || (btn.tagName==='A' && (e.ctrlKey||e.metaKey||e.shiftKey)))return;
+ e.preventDefault();
  focusButton=btn;
  const id=btn.dataset.video;
  queue=btn.closest('#preview')?featured:btn.closest('#grid')?selection:films;
@@ -289,19 +309,23 @@ $('#share').onclick=async()=>{
  }catch{window.prompt('Скопируйте ссылку',location.href)}
 };
 function onRoute(){
- const hash=location.hash.slice(1);
+ const page=Object.keys(chapters).find(key=>location.pathname.endsWith('/'+pathFor(key)))||'home';
+ const hash=location.hash.slice(1)||page;
  const video=hash.match(/^video-(\d+)$/)?.[1];
  showMenu(false);
  if(video && byId.has(video)){
+  if(dialog.open && currentFilm===video)return;
+  if(!explorer.hidden && !explorer.dataset.route)folder(page);
   ownsFilm=!!history.state?.film;
   if(!queue.some(f=>f[0]===video))queue=films;
   showFilm(video);return;
  }
- if(dialog.open){stopFilm();return}
+ if(dialog.open)stopFilm();
  if(!hash||hash==='home'){
   resetDesktop();
  }else if(explorer.hidden||explorer.dataset.route!=='#'+hash)folder(hash);
 }
 front($('#brief'));
+window.addEventListener('popstate',onRoute);
 window.addEventListener('hashchange',onRoute);
 onRoute();

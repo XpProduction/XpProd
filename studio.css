@@ -177,7 +177,7 @@ iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .external{min-height:38px;font-size:14px;padding:0 13px}
 .notice{position:absolute;bottom:68px;left:50%;transform:translateX(-50%);color:#15284c;background:#fff8ce;padding:9px 16px;border-radius:8px;white-space:nowrap}
 .notice:empty{display:none}
-.nojs{position:fixed;inset:0;background:#fff;padding:3em;z-index:120}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(min-width:1001px) and (max-width:1240px){
  #home{width:84vw;margin-left:13vw;gap:2vw;grid-template-columns:1.2fr 1fr}
  .shortcuts{left:10px}
