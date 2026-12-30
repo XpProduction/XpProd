@@ -16,11 +16,11 @@ pages = {
              re.search(r'<meta name="description" content="(.*?)">', source)[1]],
     "works": ["Портфолио XPprod — реклама, корпоративные фильмы и Reels",
               f"Посмотрите {len(films)} видео студии XPprod из Екатеринбурга. В портфолио есть съёмки для бизнеса, вертикальные ролики и примеры монтажа."],
-    "services": ["Видеосъёмка в Екатеринбурге, Reels и монтаж — услуги XPprod",
-                 "Закажите рекламный ролик, регулярную съёмку Reels или монтаж из готовых материалов. XPprod берёт на себя сценарий, съёмку, графику и звук."],
+    "services": ["Заказать видеосъёмку в Екатеринбурге — студия XPprod",
+                 "Снимаем рекламу, корпоративные фильмы и Reels в Екатеринбурге. Посмотрите примеры и узнайте стоимость съёмки для вашего бизнеса в Telegram или по телефону."],
     "about": ["О студии XPprod — команда видеопродакшна в Екатеринбурге",
               "Как команда XPprod работает над видео для компаний, экспертов и блогеров. Наш подход к сценарию и съёмке, портфолио и канал студии."],
-    "contact": ["Контакты XPprod — заказать видеосъёмку в Екатеринбурге",
+    "contact": ["Контакты студии XPprod в Екатеринбурге — телефон и Telegram",
                 "Свяжитесь со студией XPprod в Telegram или по телефону +7 982 728-11-34. Обсудим задачу, формат, сроки и стоимость съёмки или монтажа."],
 }
 
@@ -57,6 +57,20 @@ for key, label in labels.items():
                        ('property="og:title"', title), ('property="og:url"', url)]:
         html = re.sub(f'<meta {tag} content="[^"]*">', f'<meta {tag} content="{escape(value)}">', html)
     html = html.replace(f'rel="canonical" href="{base}"', f'rel="canonical" href="{url}"')
+    # Give the active window the primary heading, also when scripts are disabled.
+    html = html.replace('<h1>', '<h2>', 1).replace('</h1>', '</h2>', 1)
+    start = html.index(f'id="{key}"')
+    html = html[:start] + html[start:].replace('<h2>', '<h1>', 1).replace('</h2>', '</h1>', 1)
+    if key == "services":
+        service = {
+            "@context": "https://schema.org", "@type": "Service", "url": url,
+            "name": "Видеосъёмка для бизнеса в Екатеринбурге",
+            "serviceType": ["Рекламная видеосъёмка", "Корпоративные фильмы", "Съёмка Reels", "Видеомонтаж"],
+            "areaServed": {"@type": "City", "name": "Екатеринбург", "alternateName": "Екб"},
+            "provider": {"@id": base + "#studio"}
+        }
+        html = html.replace('</head>', '<script type="application/ld+json">' +
+                            json.dumps(service, ensure_ascii=False) + '</script>\n</head>')
     cls = "window compact" if key in ("about", "contact") else "window"
     html = html.replace('class="window" id="explorer" hidden', f'class="{cls}" id="explorer"')
     html = html.replace('id="caption">Работы', f'id="caption">{label}')

@@ -19,6 +19,14 @@ function routeURL(route){
 }
 function setPage(key){
  const [title,description]=pages[key];
+ const heading=$(key==='home'?'.paper :is(h1,h2)':'#'+key+' :is(h1,h2)');
+ if(heading && heading.tagName!=='H1'){
+  for(const [old,tag] of [[$('h1'),'h2'],[heading,'h1']]){
+   const next=document.createElement(tag);
+   next.append(...old.childNodes);
+   old.replaceWith(next);
+  }
+ }
  document.title=title;
  $('meta[name="description"]').content=description;
  $('meta[property="og:title"]').content=title;
