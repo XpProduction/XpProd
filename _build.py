@@ -70,6 +70,7 @@ for key, label in labels.items():
     assert 'id="explorer" hidden' not in html and f'id="{key}" hidden' not in html
     save(filename, html)
 
+save("sitemap.txt", "\n".join(urls) + "\n")
 save("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n'
      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
      + ''.join(f'  <url><loc>{url}</loc></url>\n' for url in urls) + '</urlset>\n')
