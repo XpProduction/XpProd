@@ -177,11 +177,11 @@ function gallery(key){
  $$('.filters button').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.filter===key)));
  grid.replaceChildren();
  for(const [id,title,group] of selection){
-  const button=document.createElement('button');
+  const button=$('#film-template').content.firstElementChild.cloneNode(true);
   button.className='film'+(group==='reels'?' vertical':'');
   button.dataset.video=id;
   button.setAttribute('aria-label','Смотреть «'+title+'»');
-  button.innerHTML='<span class="frame"><img loading="lazy" decoding="async" alt="" src="assets/thumbs/vimeo-'+id+'.webp"><span class="film-play"><svg aria-hidden="true"><use href="#play"/></svg></span></span><span class="film-name"></span><span class="film-sub"></span>';
+  button.querySelector('img').src='assets/thumbs/vimeo-'+id+'.webp';
   button.querySelector('.film-name').textContent=title;
   button.querySelector('.film-sub').textContent=categories[group]+' · '+(group==='reels'?'9:16':'16:9');
   grid.append(button);
@@ -192,7 +192,7 @@ function folder(route){
  const key=route.split('-')[0];
  const label=chapters[key];
  if(!Object.hasOwn(chapters,key))return;
- if(key==='works')gallery(categories[route.slice(6)]?route.slice(6):'all');
+ if(key==='works')gallery(Object.hasOwn(categories,route.slice(6))?route.slice(6):'all');
  $$('.panel').forEach(p=>p.hidden=p.id!==key);
  const parent=key===detail?.id?'services':key;
  $$('.toolbar nav a').forEach(a=>a.classList.toggle('current',a.dataset.route===parent));
@@ -223,9 +223,11 @@ document.addEventListener('click',e=>{
 });
 let pendingPlayer;
 function handleVimeo(event){
- if(event.origin!=='https://player.vimeo.com'||event.source!==$('.screen iframe')?.contentWindow)return;
+ const frame=$('.screen iframe');
+ if(!frame||event.origin!=='https://player.vimeo.com'||event.source!==frame.contentWindow)return;
  let msg=event.data;
  if(typeof msg==='string'){
+  if(msg.length>16384)return;
   try{msg=JSON.parse(msg)}catch{return}
  }
  if(msg && (msg.event==='ready'||msg.method==='ping'||msg.event==='play')){
@@ -235,6 +237,7 @@ function handleVimeo(event){
 }
 window.addEventListener('message',handleVimeo);
 function showFilm(id) {
+ if(!byId.has(id))return;
  const [,title,group,secret]=byId.get(id);
  currentFilm=id;
  $('#film-title').textContent=title+' — XP Media Player';
@@ -251,7 +254,8 @@ function showFilm(id) {
  }
  const iframe=document.createElement('iframe');
  iframe.title=title+' — Vimeo';
- iframe.allow='autoplay; fullscreen; picture-in-picture; encrypted-media';
+ iframe.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation');
+ iframe.allow="autoplay; fullscreen; picture-in-picture; encrypted-media; camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'";
  iframe.allowFullscreen=true;
  iframe.referrerPolicy='strict-origin-when-cross-origin';
  iframe.src=player.href;
@@ -260,10 +264,8 @@ function showFilm(id) {
  $('.screen').replaceChildren(iframe);
  pendingPlayer=setTimeout(()=>{
   if(!iframe.isConnected)return;
-  const helper=document.createElement('div');
-  helper.className='player-help';
+  const helper=$('#fallback-template').content.firstElementChild.cloneNode(true);
   helper.style.setProperty('--poster','url(assets/thumbs/vimeo-'+id+'.webp)');
-  helper.innerHTML='<span>Vimeo не отвечает. Повторите попытку или откройте ролик по ссылке ниже.</span><button class="btn">Повторить попытку</button><button class="continue">Показать плеер</button>';
   helper.querySelector('.btn').onclick=()=>showFilm(id);
   helper.querySelector('.continue').onclick=()=>helper.remove();
   $('.screen').append(helper);
@@ -272,6 +274,7 @@ function showFilm(id) {
  document.title=title+' — XPprod';
 }
 function moveFilm(step){
+ if(!dialog.open||!queue.length)return;
  const index=queue.findIndex(f=>f[0]===currentFilm);
  const next=queue[(index+step+queue.length)%queue.length][0];
  history.replaceState(history.state,'','#video-'+next);
@@ -329,7 +332,9 @@ $('#share').onclick=async()=>{
 };
 function onRoute(){
  const page=Object.keys(chapters).find(key=>location.pathname.endsWith('/'+pathFor(key)))||'home';
- const hash=location.hash.slice(1)||page;
+ const raw=location.hash.slice(1,65);
+ const hash=location.hash.length<=65 && (raw==='home'||Object.hasOwn(chapters,raw)||
+  /^works-(horizontal|reels|editing)$/.test(raw)||(/^video-\d+$/.test(raw)&&byId.has(raw.slice(6))))?raw:page;
  const video=hash.match(/^video-(\d+)$/)?.[1];
  showMenu(false);
  if(video && byId.has(video)){
@@ -348,3 +353,13 @@ front($('#brief'));
 window.addEventListener('popstate',onRoute);
 window.addEventListener('hashchange',onRoute);
 onRoute();
+
+// Keep the emergency page limited to the studio, even on a shared Pages host.
+if('serviceWorker' in navigator && location.pathname.startsWith('/XpProd/') &&
+   (location.origin==='https://xpproduction.github.io'||['localhost','127.0.0.1'].includes(location.hostname))){
+ const worker='/XpProd/availability.js';
+ const url=window.trustedTypes
+  ? trustedTypes.createPolicy('xp-worker',{createScriptURL:()=>worker}).createScriptURL(worker)
+  : worker;
+ navigator.serviceWorker.register(url,{scope:'/XpProd/'}).catch(()=>{});
+}
